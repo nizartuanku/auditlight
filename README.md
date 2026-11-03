@@ -51,8 +51,8 @@ something you clicked once.
 
 ```sh
 sha256sum -c SHA256SUMS
-tar xzf auditlight-free-0.3.3-linux-amd64.tar.gz
-cd auditlight-0.3.3
+tar xzf auditlight-free-0.3.4-linux-amd64.tar.gz
+cd auditlight-0.3.4
 ./auditlight
 ```
 
@@ -241,7 +241,7 @@ only puts it into words. AuditLight never verifies a fix, so it never says "fixe
 - **Editions.** The free edition works with a sidecar on the same host. That is the `lab`
   profile, SmolLM3-3B. Pro and Team can also use one dedicated AI host for several products,
   or your own OpenAI-compatible endpoint, through `-ai-assist-key-file`. The recommended
-  profile there is `smb` (Phi-4-mini-instruct). Enterprise uses Qwen3 or your own endpoint.
+  profile there is `smb` (Phi-4-mini-instruct). Enterprise uses Qwen3.5 (9B, or 35B-A3B as the benchmark tier) or your own endpoint.
   "Why did this disappear?" follows the change report: Pro and Team.
 - **Language.** English is the supported language in this release. `-ai-assist-lang id`
   (Bahasa Indonesia) remains as an unsupported preview. More languages will be added based on
@@ -338,7 +338,7 @@ branding, and control mapping to ISO 27001:2022, CIS v8, NIST CSF 2.0 and UU PDP
   -ai-assist-url string       optional hexward-ai sidecar URL (off when empty)
   -ai-assist-key-file string  API key file for a dedicated AI host or your own endpoint (Pro/Team)
   -ai-assist-lang string      language of AI explanations: en (default) or id
-  -ai-assist-no-thinking      disable reasoning mode (Qwen3 enterprise profiles)
+  -ai-assist-no-thinking      disable reasoning mode (Qwen3/Qwen3.5 enterprise profiles)
   -export-file, -syslog, -hec-url, -export-webhook …  SIEM export, see below
 ```
 
