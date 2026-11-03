@@ -222,6 +222,10 @@ func (s *Server) handleExplainFinding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	exp, err := s.ai.Client.Explain(r.Context(), packet)
+	if aiclient.IsRejected(err) {
+		writeJSON(w, http.StatusOK, explainResponse{Available: false, Reason: "AI Assist withheld this explanation: the model's answer was not grounded in the finding. The finding is unaffected."})
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusOK, explainResponse{Available: false, Reason: "The AI Assist sidecar did not answer. The finding is unaffected."})
 		return
@@ -350,6 +354,10 @@ func (s *Server) handleExplainDisappearance(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	exp, err := s.ai.Client.Explain(r.Context(), packet)
+	if aiclient.IsRejected(err) {
+		writeJSON(w, http.StatusOK, explainResponse{Available: false, Reason: "AI Assist withheld this explanation: the model's answer was not grounded in the comparison. The comparison is unaffected.", Status: string(status), Detail: detail})
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusOK, explainResponse{Available: false, Reason: "The AI Assist sidecar did not answer. The comparison is unaffected.", Status: string(status), Detail: detail})
 		return
