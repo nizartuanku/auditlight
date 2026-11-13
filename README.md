@@ -447,5 +447,4 @@ Apache License 2.0 — see [LICENSE](LICENSE).
 Part of the **Hexward** line of self-hosted security tools ·
 [Whop](https://whop.com/nizar-tuanku/hexward-suite?utm_source=github) ·
 [Instagram](https://instagram.com/nizartuanku) ·
-[YouTube](https://youtube.com/@nizartuanku) ·
-[TikTok](https://tiktok.com/@nizartuanku)
+[YouTube](https://youtube.com/@nizartuanku)
