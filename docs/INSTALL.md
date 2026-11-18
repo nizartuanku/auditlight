@@ -68,14 +68,14 @@ Paid editions are unlocked by an offline Ed25519 key. There is no activation ser
 callback.
 
 ```sh
-export AUDITLIGHT_LICENSE='SNTL1-...'
+export AUDITLIGHT_LICENSE='HXW1-...'
 ./auditlight
 ```
 
 or
 
 ```sh
-./auditlight -license 'SNTL1-...'
+./auditlight -license 'HXW1-...'
 ```
 
 The banner at startup states which tier is active. If a key is missing, expired or invalid,
@@ -123,7 +123,7 @@ After=network.target
 [Service]
 Type=simple
 User=auditlight
-Environment=AUDITLIGHT_LICENSE=SNTL1-...
+Environment=AUDITLIGHT_LICENSE=HXW1-...
 ExecStart=/usr/local/bin/auditlight -listen 127.0.0.1:8431 -data /var/lib/auditlight
 Restart=on-failure
 NoNewPrivileges=true
