@@ -17,8 +17,8 @@ different package names.
 
 ```sh
 sha256sum -c SHA256SUMS
-tar xzf auditlight-free-0.3.4-linux-amd64.tar.gz
-cd auditlight-0.3.4
+tar xzf auditlight-free-0.3.5-linux-amd64.tar.gz
+cd auditlight-0.3.5
 ./auditlight
 ```
 
