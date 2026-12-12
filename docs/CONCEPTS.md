@@ -44,8 +44,8 @@ Every finding carries its evidence, so you can check the claim rather than trust
 ## Try it
 The free Apache-2.0 edition on GitHub runs all nine checks on up to three targets, showing 50 findings, with the full Process Report and a watermarked preview of the Assessment Report.
 ```
-curl -LO https://github.com/nizartuanku/auditlight/releases/latest/download/auditlight-free-0.3.5-linux-amd64.tar.gz
-curl -LO https://github.com/nizartuanku/auditlight/releases/latest/download/SHA256SUMS
+curl -LO https://github.com/nizartuanku/auditlight/releases/download/v0.3.5/auditlight-free-0.3.5-linux-amd64.tar.gz
+curl -LO https://github.com/nizartuanku/auditlight/releases/download/v0.3.5/SHA256SUMS
 sha256sum -c SHA256SUMS
 tar xzf auditlight-free-0.3.5-linux-amd64.tar.gz
 cd auditlight-0.3.5
