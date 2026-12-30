@@ -309,6 +309,11 @@ func (r *Runner) run(ctx context.Context, jobID string, prof Profile, targets []
 
 	var collected []*finding.Finding
 	perTarget := map[string]int{}
+	noAddress := unresolved(ctx, targets)
+	connected := false // whether this profile connects to its targets at all
+	for _, p := range plan {
+		connected = connected || needsHost[p.adapter.Name()]
+	}
 
 	for _, p := range plan {
 		available, why := p.adapter.Available()
@@ -345,6 +350,17 @@ func (r *Runner) run(ctx context.Context, jobID string, prof Profile, targets []
 				_ = r.store.UpdateJob(job)
 				return
 			default:
+			}
+
+			if why, ok := noAddress[raw]; ok && needsHost[p.adapter.Name()] {
+				job.Adapters = append(job.Adapters, store.AdapterRun{
+					Name: p.adapter.Name(), Kind: string(p.adapter.Kind()),
+					Skipped: true, Reason: raw + ": " + why,
+				})
+				done++
+				job.Progress = percent(done, steps)
+				_ = r.store.UpdateJob(job)
+				continue
 			}
 
 			job.Phase = fmt.Sprintf("%s · %s", p.adapter.Name(), raw)
@@ -429,6 +445,20 @@ func (r *Runner) run(ctx context.Context, jobID string, prof Profile, targets []
 			job.Targets[i].Findings = n
 		} else if job.Targets[i].InScope {
 			job.Targets[i].Processed = true
+		}
+		// A target nobody could connect to is not an assessed target.
+		if !job.Targets[i].InScope || !connected {
+			continue
+		}
+		if why, ok := noAddress[job.Targets[i].Target]; ok {
+			if job.Targets[i].Findings == 0 {
+				job.Targets[i].Processed = false
+				job.Targets[i].Reason = why
+			} else {
+				job.Targets[i].Reason = "only the DNS checks ran: " + why
+			}
+		} else if job.Targets[i].Findings == 0 {
+			job.Targets[i].Reason = "nothing answered on the ports and services these checks try; 0 findings here does not mean the target is clean"
 		}
 	}
 

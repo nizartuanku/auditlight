@@ -113,12 +113,13 @@ var signatures = []signature{
 }
 
 // productAliases maps what banners actually say to the tokens signatures use.
+// A bare "ssh" is deliberately absent: in "SSH-2.0-OpenSSH_9.6" the 2.0 is the
+// protocol version (RFC 4253), not a release of any product.
 var productAliases = map[string]string{
 	"apache":        "apache",
 	"httpd":         "apache",
 	"nginx":         "nginx",
 	"openssh":       "openssh",
-	"ssh":           "openssh",
 	"php":           "php",
 	"php-fpm":       "php",
 	"exim":          "exim",

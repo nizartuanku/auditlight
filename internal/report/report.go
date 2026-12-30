@@ -390,6 +390,10 @@ the full Assessment Report. Findings are shown in summary; evidence and remediat
 paid editions.</div>
 {{end}}
 
+{{range .In.Job.Targets}}{{if not .Processed}}
+<div class="note"><b>Not assessed: {{.Target}}.</b> {{.Reason}}. Nothing in this report says anything about it.</div>
+{{end}}{{end}}
+
 <h2>Executive summary</h2>
 <div class="tiles">
   <div class="tile crit"><div class="n">{{.Summary.Counts.Critical}}</div><div class="l">Critical</div></div>

@@ -239,6 +239,21 @@ func (r *Runner) export(job *store.Job, res delta.Result) {
 	if r.exporter == nil {
 		return
 	}
+	// A finding on a target this run could not assess is not resolved. Telling
+	// the SIEM so would close an alert because a host was unreachable.
+	notAssessed := map[string]bool{}
+	for _, t := range job.Targets {
+		notAssessed[t.Target] = !t.Processed
+	}
+	kept := make([]delta.Entry, 0, len(res.Entries))
+	for _, e := range res.Entries {
+		if e.Change == delta.ChangeResolved && e.Finding != nil && notAssessed[e.Finding.Target] {
+			continue
+		}
+		kept = append(kept, e)
+	}
+	res.Entries = kept
+
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	at := job.Finished

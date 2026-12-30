@@ -103,3 +103,16 @@ func TestNoExportForFailedRunOrWithoutExporter(t *testing.T) {
 	j.State = store.StateCompleted
 	plain.afterRun(j) // must not panic with no exporter
 }
+
+func TestUnassessedTargetIsNotResolvedInSIEM(t *testing.T) {
+	st := store.NewMem()
+	c := &capture{}
+	r := runner(st, c)
+	job(t, st, "base", "def1", time.Now().Add(-48*time.Hour), f("open-port", finding.SeverityHigh))
+	cur := job(t, st, "cur", "def1", time.Now())
+	cur.Targets = []store.TargetOutcome{{Target: "app.example.com", InScope: true, Reason: "no address"}}
+	r.afterRun(cur)
+	if len(c.evs) != 0 {
+		t.Fatalf("an unreachable target sent %d event(s), first %s", len(c.evs), c.evs[0].Event)
+	}
+}

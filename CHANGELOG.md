@@ -2,12 +2,15 @@
 
 ## Unreleased
 
-- Docs: Honest limits in the README now describes two faults in 0.3.5: the false "OpenSSH 2.0" finding on every SSH server, and unreachable targets shown as processed.
+## 0.3.6 — 2026-12-30
+
+- **Fixed: every SSH server was reported as "OpenSSH 2.0 is affected by known issues", with CVE-2016-10009 and CVE-2016-10012.** The 2.0 was the protocol version in the greeting (`SSH-2.0-...`), not a release of any product, so Cisco, Dropbear and current OpenSSH servers got the finding too. If a report from 0.3.5 or earlier contains it, disregard that line. A saved assessment shows it as resolved after the upgrade.
+- **Fixed: a target whose name has no address is no longer shown as assessed.** It was listed as processed, with 0 findings and every check "ok". It is now listed as skipped with the reason, the checks that need to connect are skipped, and the Assessment Report says at the top that it was not assessed.
+- When a target has an address but nothing answers, the Process Report says so next to the 0 findings.
+- SIEM export: findings on a target that could not be assessed are no longer sent as resolved.
 - Docs: the edition table no longer promises a logo on reports. No build has a logo setting; reports carry the firm name and contact line.
 - Docs: the README says which checks the free profiles run.
-
-### Documentation
-- `docs/CONCEPTS.md`: the download commands now point at the `v0.3.5` release tag instead of `releases/latest`. A versioned file name behind `latest` returns 404 as soon as the next release ships; the pinned link and its `SHA256SUMS` keep working.
+- Docs: the download commands in `docs/CONCEPTS.md` point at the release tag instead of `releases/latest`.
 
 ## 0.3.5 — 2026-12-02
 
