@@ -269,6 +269,16 @@ Read these before you rely on a report.
 - **This is not a penetration test.** No business-logic testing, no chaining of weaknesses,
   no human creativity. It finds the recurring, mechanical problems well; it does not replace
   a tester who thinks about your application.
+- **Every SSH server gets a false CVE finding in 0.3.5.** SSH servers greet with
+  `SSH-2.0-...`, and this release reads that protocol number as a product version. The result
+  is "OpenSSH 2.0 is affected by known issues", with CVE-2016-10009 and CVE-2016-10012, on
+  any host with SSH open, whatever it runs. Disregard that finding and take it out of the
+  report before you hand it over. The real version, when the server is OpenSSH, is on a line
+  of its own.
+- **A target that cannot be reached looks assessed in 0.3.5.** A hostname that does not
+  resolve is listed as `processed` with 0 findings and its checks as `ok`. The reason is only
+  in the Detail column of the Process Report, so read that column for every target with no
+  findings.
 - **False positives happen**, especially with version-based detection. Every finding carries
   its evidence so you can check rather than trust.
 - **Coverage is the visible surface.** Anything behind authentication is out of scope.
@@ -288,6 +298,9 @@ Read these before you rely on a report.
 This repository is the free edition and is fully functional: the built-in checks, the
 `perimeter` and `web` profiles, the authorisation gate, the Process Report, and a
 watermarked preview of the Assessment Report.
+
+The two free profiles run seven of the nine checks above. `dnsemail` and `secrets` need the
+`tls-email`, `hardening` or `full` profile, which are paid.
 
 The Surface Explorer and the attack surface map are in the free edition too. The paid
 editions add every profile, the external tool adapters, the full Assessment Report with
@@ -310,7 +323,7 @@ branding, and control mapping to ISO 27001:2022, CIS v8, NIST CSF 2.0 and UU PDP
 | Attack surface map + explorer | yes | yes | yes |
 | SIEM export (Wazuh, Splunk, syslog, webhook) | yes | yes | yes |
 | Assessment timeline | — | yes | yes |
-| Report branding | — | logo and name | full white-label |
+| Report branding | — | firm name and contact line | firm name replaces AuditLight's |
 
 **Whop sells paid licences only.** Free: github.com/nizartuanku/auditlight — this repository is the free edition, Apache-2.0, no time limit; nothing on Whop is free, so try it here first.
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Docs: Honest limits in the README now describes two faults in 0.3.5: the false "OpenSSH 2.0" finding on every SSH server, and unreachable targets shown as processed.
+- Docs: the edition table no longer promises a logo on reports. No build has a logo setting; reports carry the firm name and contact line.
+- Docs: the README says which checks the free profiles run.
+
 ### Documentation
 - `docs/CONCEPTS.md`: the download commands now point at the `v0.3.5` release tag instead of `releases/latest`. A versioned file name behind `latest` returns 404 as soon as the next release ships; the pinned link and its `SHA256SUMS` keep working.
 
