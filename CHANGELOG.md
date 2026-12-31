@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Docs: `docs/samples/README.md` names the false "OpenSSH 2.0" finding that the 0.3.2 sample run still contains.
+
 ## 0.3.6 — 2026-12-30
 
 - **Fixed: every SSH server was reported as "OpenSSH 2.0 is affected by known issues", with CVE-2016-10009 and CVE-2016-10012.** The 2.0 was the protocol version in the greeting (`SSH-2.0-...`), not a release of any product, so Cisco, Dropbear and current OpenSSH servers got the finding too. If a report from 0.3.5 or earlier contains it, disregard that line. A saved assessment shows it as resolved after the upgrade.

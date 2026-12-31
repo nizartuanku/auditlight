@@ -24,6 +24,13 @@ The operator statement, the re-typed target list, and the `entry_hash` the
 authorisation log recorded are all in `sample-job.json`'s `authz` block,
 exactly as AuditLight enforces for every job — sampled or not.
 
+**One finding in this sample is wrong.** "OpenSSH 2.0 is affected by known
+issues" on `scanme.nmap.org` is a false finding of releases up to 0.3.5: 2.0 is
+the version of the SSH protocol, not of OpenSSH. Release 0.3.6 no longer reports
+it. The files are kept as 0.3.2 wrote them, because a sample that is edited is
+not a sample; the finding next to it, "OpenSSH 6.6.1 is affected by known
+issues", is correct.
+
 ## What ran
 
 Profile `perimeter` (free tier, allowed): `subdomain`, `portscan`, `banner`,
