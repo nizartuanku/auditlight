@@ -39,6 +39,9 @@ type signature struct {
 	fix      string
 }
 
+// phpCGISummary names the two conditions a version string cannot show.
+const phpCGISummary = "This PHP release predates the fix for CVE-2024-4577, an argument injection that leads to remote code execution. It affects PHP on Windows, run in CGI mode (for example the XAMPP default). On Linux, or with PHP-FPM or mod_php, it does not apply."
+
 // signatures is deliberately small and conservative. Every entry is a
 // long-standing, uncontroversial fact rather than a snapshot of a feed that
 // would be stale the week after release. Depth beyond this is what the optional
@@ -57,10 +60,22 @@ var signatures = []signature{
 		fix:     "Upgrade to OpenSSH 9.3p2 or later.",
 	},
 	{
-		product: "apache", below: "2.4.52", severity: finding.SeverityHigh,
-		summary: "Apache httpd before 2.4.52 predates the fixes for the 2021 path traversal and RCE issues (CVE-2021-41773 and CVE-2021-42013), which were exploited in the wild.",
+		product: "apache", below: "2.4.50", atLeast: "2.4.49", severity: finding.SeverityHigh,
+		summary: "Apache httpd 2.4.49 is affected by the path traversal and remote code execution issues CVE-2021-41773 and CVE-2021-42013, which were exploited in the wild. Releases before 2.4.49 never contained the flaw.",
 		cve:     []string{"CVE-2021-41773", "CVE-2021-42013"},
-		fix:     "Upgrade Apache httpd to 2.4.52 or later.",
+		fix:     "Upgrade Apache httpd to a currently supported release; 2.4.51 is the first with the complete fix.",
+	},
+	{
+		product: "apache", below: "2.4.51", atLeast: "2.4.50", severity: finding.SeverityHigh,
+		summary: "Apache httpd 2.4.50 is affected by CVE-2021-42013: its fix for the CVE-2021-41773 path traversal was incomplete.",
+		cve:     []string{"CVE-2021-42013"},
+		fix:     "Upgrade Apache httpd to a currently supported release; 2.4.51 is the first with the complete fix.",
+	},
+	{
+		product: "apache", below: "2.4.52", severity: finding.SeverityMedium,
+		summary: "Apache httpd before 2.4.52 predates the fix for CVE-2021-44790, a buffer overflow in the mod_lua multipart parser. It can only be reached when mod_lua is loaded and a Lua script calls r:parsebody().",
+		cve:     []string{"CVE-2021-44790"},
+		fix:     "Upgrade Apache httpd to 2.4.52 or later. Until then, unload mod_lua if it is not used.",
 	},
 	{
 		product: "nginx", below: "1.20.1", severity: finding.SeverityMedium,
@@ -69,13 +84,25 @@ var signatures = []signature{
 		fix:     "Upgrade nginx to 1.20.1 or later.",
 	},
 	{
-		product: "php", below: "7.4", severity: finding.SeverityHigh,
-		summary: "PHP before 7.4 no longer receives security support. Unsupported interpreters accumulate unpatched issues indefinitely.",
+		product: "php", below: "8.1", severity: finding.SeverityHigh,
+		summary: "PHP before 8.1 no longer receives security support. Unsupported interpreters accumulate unpatched issues indefinitely.",
 		fix:     "Move to a PHP release that is still receiving security updates.",
 	},
 	{
-		product: "php", below: "8.1.28", atLeast: "8.0", severity: finding.SeverityCritical,
-		summary: "PHP 8.0 and early 8.1 releases predate the fix for CVE-2024-4577, an argument-injection issue in CGI mode that leads to remote code execution and was exploited within days of disclosure.",
+		product: "php", below: "8.1.29", atLeast: "8.1", severity: finding.SeverityMedium,
+		summary: phpCGISummary,
+		cve:     []string{"CVE-2024-4577"},
+		fix:     "Upgrade PHP to 8.1.29, 8.2.20, 8.3.8 or later.",
+	},
+	{
+		product: "php", below: "8.2.20", atLeast: "8.2", severity: finding.SeverityMedium,
+		summary: phpCGISummary,
+		cve:     []string{"CVE-2024-4577"},
+		fix:     "Upgrade PHP to 8.1.29, 8.2.20, 8.3.8 or later.",
+	},
+	{
+		product: "php", below: "8.3.8", atLeast: "8.3", severity: finding.SeverityMedium,
+		summary: phpCGISummary,
 		cve:     []string{"CVE-2024-4577"},
 		fix:     "Upgrade PHP to 8.1.29, 8.2.20, 8.3.8 or later.",
 	},
@@ -85,8 +112,8 @@ var signatures = []signature{
 		fix:     "Upgrade Exim to 4.94.2 or later.",
 	},
 	{
-		product: "proftpd", below: "1.3.6", severity: finding.SeverityHigh,
-		summary: "ProFTPD before 1.3.6 carries the mod_copy arbitrary file copy issue CVE-2015-3306.",
+		product: "proftpd", below: "1.3.5.1", atLeast: "1.3.5", severity: finding.SeverityHigh,
+		summary: "ProFTPD 1.3.5 carries the mod_copy arbitrary file copy issue CVE-2015-3306. The maintenance releases 1.3.5a and later contain the fix, so check the letter after the version.",
 		cve:     []string{"CVE-2015-3306"},
 		fix:     "Upgrade ProFTPD to 1.3.6 or later and disable mod_copy if it is not required.",
 	},

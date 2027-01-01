@@ -2,8 +2,14 @@
 
 ## Unreleased
 
-- Docs: `docs/samples/README.md` names the false "OpenSSH 2.0" finding that the 0.3.2 sample run still contains.
-- Docs: Honest limits in the README says that releases up to 0.3.6 attach CVE-2021-41773, CVE-2021-42013, CVE-2024-4577 and CVE-2015-3306 to versions they do not affect, and which versions those are. `docs/samples/README.md` marks the Apache 2.4.7 finding for the same reason.
+## 0.3.7 — 2027-01-01
+
+- **Fixed: findings named CVEs that do not affect the observed version.** The ranges now follow NVD, and a test checks them. If a report from 0.3.6 or earlier contains one of these lines, run the assessment again:
+  - **Apache httpd:** every release below 2.4.52 was reported as high with CVE-2021-41773 and CVE-2021-42013. Those affect only 2.4.49 and 2.4.50. Other releases below 2.4.52 are now medium with CVE-2021-44790, which needs mod_lua.
+  - **PHP:** 8.0.0 to 8.1.27 was reported as critical with CVE-2024-4577. That flaw affects PHP on Windows in CGI mode, which a version string does not show. It is now medium, says so, and is also reported for 8.1.28, 8.2 before 8.2.20 and 8.3 before 8.3.8, which were missed. PHP 7.4 and 8.0 are now high as unsupported releases.
+  - **ProFTPD:** CVE-2015-3306 was reported for every release below 1.3.6. It is now reported for 1.3.5 only.
+- In a saved assessment, the first run after the upgrade shows these lines as improved, or as resolved with a corrected line in their place.
+- Docs: `docs/samples/README.md` names the two false findings that the 0.3.2 sample run still contains.
 
 ## 0.3.6 — 2026-12-30
 

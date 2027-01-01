@@ -32,8 +32,7 @@ not a sample; the finding next to it, "OpenSSH 6.6.1 is affected by known
 issues", is correct. "Apache httpd 2.4.7 is affected by known issues" names
 CVE-2021-41773 and CVE-2021-42013, which affect only Apache 2.4.49 and 2.4.50.
 Apache 2.4.7 is an old release that does need an upgrade, but not because of
-those two. Release 0.3.6 still makes this mistake; see Honest limits in the main
-README.
+those two. Release 0.3.7 no longer names them for this version.
 
 ## What ran
 

@@ -51,8 +51,8 @@ something you clicked once.
 
 ```sh
 sha256sum -c SHA256SUMS
-tar xzf auditlight-free-0.3.6-linux-amd64.tar.gz
-cd auditlight-0.3.6
+tar xzf auditlight-free-0.3.7-linux-amd64.tar.gz
+cd auditlight-0.3.7
 ./auditlight
 ```
 
@@ -274,13 +274,12 @@ Read these before you rely on a report.
   Process Report says so next to the 0 findings.
 - **False positives happen**, especially with version-based detection. Every finding carries
   its evidence so you can check rather than trust.
-- **Releases up to 0.3.6 name the wrong CVEs for most Apache and PHP versions.** Every
-  Apache httpd below 2.4.52 is reported as high with CVE-2021-41773 and CVE-2021-42013, but
-  those affect only 2.4.49 and 2.4.50. PHP 8.0.0 to 8.1.27 is reported as critical with
-  CVE-2024-4577, but that affects only PHP on Windows in CGI mode, and the affected releases
-  8.1.28, 8.2 before 8.2.20 and 8.3 before 8.3.8 are missed. ProFTPD below 1.3.5 gets
-  CVE-2015-3306, which affects 1.3.5. The observed version in the finding is correct; check it
-  against the vendor's advisory before you act or put it in a report.
+- **A version string cannot show every condition.** Some CVEs apply only on one platform or
+  with one module loaded. The finding names that condition, for example PHP on Windows in CGI
+  mode for CVE-2024-4577; check it before you act.
+- **Reports from 0.3.6 and earlier name the wrong CVEs for most Apache and PHP versions**, and
+  for ProFTPD below 1.3.5. Run the assessment again with this release before you rely on those
+  lines. The changelog for 0.3.7 lists them.
 - **Coverage is the visible surface.** Anything behind authentication is out of scope.
 - **The embedded signature set is small and conservative.** It is not a vulnerability feed.
   Absence of a match is not evidence that a version is unaffected — that is what the optional
