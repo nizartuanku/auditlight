@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Docs: `docs/samples/README.md` names the false "OpenSSH 2.0" finding that the 0.3.2 sample run still contains.
+- Docs: Honest limits in the README says that releases up to 0.3.6 attach CVE-2021-41773, CVE-2021-42013, CVE-2024-4577 and CVE-2015-3306 to versions they do not affect, and which versions those are. `docs/samples/README.md` marks the Apache 2.4.7 finding for the same reason.
 
 ## 0.3.6 — 2026-12-30
 

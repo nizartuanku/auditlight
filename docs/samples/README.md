@@ -24,12 +24,16 @@ The operator statement, the re-typed target list, and the `entry_hash` the
 authorisation log recorded are all in `sample-job.json`'s `authz` block,
 exactly as AuditLight enforces for every job — sampled or not.
 
-**One finding in this sample is wrong.** "OpenSSH 2.0 is affected by known
+**Two findings in this sample are wrong.** "OpenSSH 2.0 is affected by known
 issues" on `scanme.nmap.org` is a false finding of releases up to 0.3.5: 2.0 is
 the version of the SSH protocol, not of OpenSSH. Release 0.3.6 no longer reports
 it. The files are kept as 0.3.2 wrote them, because a sample that is edited is
 not a sample; the finding next to it, "OpenSSH 6.6.1 is affected by known
-issues", is correct.
+issues", is correct. "Apache httpd 2.4.7 is affected by known issues" names
+CVE-2021-41773 and CVE-2021-42013, which affect only Apache 2.4.49 and 2.4.50.
+Apache 2.4.7 is an old release that does need an upgrade, but not because of
+those two. Release 0.3.6 still makes this mistake; see Honest limits in the main
+README.
 
 ## What ran
 
@@ -47,7 +51,7 @@ the exact counts the job reports. A sample, not the full list:
 
 | Target | Port | Category | Severity | Title |
 |---|---|---|---|---|
-| `scanme.nmap.org` | 80 | vuln | **high** | Apache httpd 2.4.7 is affected by known issues (CVE-2021-41773, CVE-2021-42013) |
+| `scanme.nmap.org` | 80 | vuln | **high** | Apache httpd 2.4.7 is affected by known issues (CVE-2021-41773, CVE-2021-42013) — wrong CVEs, see above |
 | `badssl.com` | 443 | tls | medium | TLS 1.0 is still accepted |
 | `badssl.com` | 443 | tls | medium | 8 cipher suite(s) considered insecure are accepted |
 | `badssl.com` | 443 | tls | medium | TLS 1.1 is still accepted |
