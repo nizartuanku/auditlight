@@ -1,91 +1,90 @@
 # Sample run
 
-This is real AuditLight output, not a mockup. A free-edition instance ran a
-`perimeter` assessment against two public hosts, authorised and confirmed
-through the same `/api/jobs` flow the console uses, and the results were
-exported exactly as the API returned them — nothing in
-[`sample-findings.json`](sample-findings.json),
-[`sample-surface.json`](sample-surface.json) or
-[`sample-job.json`](sample-job.json) was hand-edited.
+This is real AuditLight output, not a mockup. The published free edition
+(0.3.7, `auditlight-free-0.3.7-linux-amd64.tar.gz` from the release page) ran a
+`perimeter` assessment against two servers that are outdated on purpose. The
+job was authorised and confirmed through the same `/api/jobs` flow the console
+uses. [`sample-job.json`](sample-job.json),
+[`sample-findings.json`](sample-findings.json) and
+[`sample-surface.json`](sample-surface.json) are the API responses; they were
+only re-indented for reading.
 
-**Source:** a lab instance of AuditLight 0.3.2, free edition (no issuer key —
-`perimeter`/`web` only, 3 targets max). AI Assist was off (`GET /api/ai` in
-the companion job state), so this sample shows the detection engine on its
-own, not a model's narration. The two targets are hosts explicitly maintained
-for security tools to test against:
+AI Assist was off, so this sample shows the detection engine on its own, not a
+model's narration.
 
-| Target | Why it's a legitimate target |
+## The targets
+
+Both are public Docker images on a private Docker network. The nginx one gets a
+weak TLS configuration, [`lab/nginx-old-tls.conf`](lab/nginx-old-tls.conf):
+
+| Target | What it runs |
 |---|---|
-| `scanme.nmap.org` | run by the Nmap Project specifically so scanners have a host they are authorised to probe |
-| `badssl.com` | run so TLS tools have real, reproducible certificate and protocol configurations to check |
+| `172.31.250.10` | `httpd:2.4.50`, Apache httpd from October 2021 |
+| `172.31.250.20` | `nginx:1.10.3` from 2017, with TLS 1.0 and 1.1 enabled and a self-signed certificate valid for 20 days |
 
-No customer host, internal network, or private deployment is reproduced here.
-The operator statement, the re-typed target list, and the `entry_hash` the
-authorisation log recorded are all in `sample-job.json`'s `authz` block,
-exactly as AuditLight enforces for every job — sampled or not.
+No customer host or network is reproduced here. The operator statement, the
+re-typed target list and the `entry_hash` from the authorisation log are in the
+`authz` block of `sample-job.json`, as for every AuditLight job.
 
-**Two findings in this sample are wrong.** "OpenSSH 2.0 is affected by known
-issues" on `scanme.nmap.org` is a false finding of releases up to 0.3.5: 2.0 is
-the version of the SSH protocol, not of OpenSSH. Release 0.3.6 no longer reports
-it. The files are kept as 0.3.2 wrote them, because a sample that is edited is
-not a sample; the finding next to it, "OpenSSH 6.6.1 is affected by known
-issues", is correct. "Apache httpd 2.4.7 is affected by known issues" names
-CVE-2021-41773 and CVE-2021-42013, which affect only Apache 2.4.49 and 2.4.50.
-Apache 2.4.7 is an old release that does need an upgrade, but not because of
-those two. Release 0.3.7 no longer names them for this version.
+## Run it yourself
 
-## What ran
+[`lab/lab.sh`](lab/lab.sh) starts the same two servers. It needs Linux, Docker
+and `openssl`. No port is published, but the servers are vulnerable, so remove
+them when you are done.
 
-Profile `perimeter` (free tier, allowed): `subdomain`, `portscan`, `banner`,
-`httpprobe`, `headers`, `tlsaudit`, `vulnsig` — 7 of the 9 built-in checks.
-`secrets` and the four subprocess tools (`nuclei`, `testssl.sh`, `lynis`,
-`nmap`) are not part of this profile or not installed on the lab host.
-`sample-job.json`'s `adapters` array shows each check's real start time,
-duration and finding count, run twice (once per target).
+```bash
+docs/samples/lab/lab.sh up
+./auditlight                  # open http://127.0.0.1:8431
+# new assessment, profile "perimeter", targets 172.31.250.10 and 172.31.250.20
+docs/samples/lab/lab.sh down
+```
 
 ## What AuditLight found
 
-40 findings total across both targets — 1 high, 11 medium, 13 low, 15 info —
-the exact counts the job reports. A sample, not the full list:
+37 findings: 1 high, 12 medium, 13 low, 11 info. The ones worth reading first:
 
-| Target | Port | Category | Severity | Title |
+| Target | Port | Severity | Title | CVE |
 |---|---|---|---|---|
-| `scanme.nmap.org` | 80 | vuln | **high** | Apache httpd 2.4.7 is affected by known issues (CVE-2021-41773, CVE-2021-42013) — wrong CVEs, see above |
-| `badssl.com` | 443 | tls | medium | TLS 1.0 is still accepted |
-| `badssl.com` | 443 | tls | medium | 8 cipher suite(s) considered insecure are accepted |
-| `badssl.com` | 443 | tls | medium | TLS 1.1 is still accepted |
-| `scanme.nmap.org` | 22 | vuln | medium | OpenSSH 6.6.1 is affected by known issues |
-| `badssl.com` / `scanme.nmap.org` | 80/443 | web | medium | Content Security Policy is not set (3 targets×ports) |
-| `badssl.com` | 443 | web | medium | HSTS is not set |
-| `badssl.com` / `scanme.nmap.org` | 80 | vuln | medium | nginx 1.10.3 is affected by known issues |
+| `172.31.250.10` | 80 | **high** | Apache httpd 2.4.50 is affected by known issues | CVE-2021-42013 |
+| `172.31.250.10` | 80 | medium | Apache httpd 2.4.50 is affected by known issues | CVE-2021-44790 |
+| `172.31.250.20` | 80, 443 | medium | nginx 1.10.3 is affected by known issues | CVE-2021-23017 |
+| `172.31.250.20` | 443 | medium | TLS 1.0 is still accepted | |
+| `172.31.250.20` | 443 | medium | TLS 1.1 is still accepted | |
+| `172.31.250.20` | 443 | medium | 10 cipher suite(s) considered insecure are accepted | |
+| `172.31.250.20` | 443 | medium | Certificate is self-signed | |
+| `172.31.250.20` | 443 | medium | Certificate expires in 19 day(s) | |
+| `172.31.250.20` | 443 | medium | HSTS is not set | |
+| both | 80, 443 | medium | Content Security Policy is not set | |
 
-The `vulnsig` check matched the version strings `httpprobe` and `banner`
-actually observed against an embedded signature set — it is a version-match,
-not a live exploit attempt, and both finding descriptions in
-`sample-findings.json` say so explicitly ("confirm the build before treating
-it as exploitable"). The remaining 25 findings are the `low`/`info` tail:
-missing security headers (`X-Content-Type-Options`, `Referrer-Policy`,
-framing), server-header disclosure, and the one `info` finding per root that
-records the host itself was added to the assessment.
+The `low` and `info` findings are missing security headers, version numbers
+shown in the `Server` header, TLS 1.3 not offered, and a record of each service
+that was reached.
+
+**Read the CVE lines as "check this", not as proof.** AuditLight compared the
+version each server announced with a built-in list; it did not try an exploit.
+Two Apache lines appear because two CVEs with different conditions match:
+CVE-2021-44790 needs mod_lua, and the description says so. The version ranges
+for all three CVEs match the NVD entries as of 2 January 2027.
 
 ## The surface map
 
-`sample-surface.json` is the same attack-surface graph the Surface Explorer
-draws on screen and the Assessment Report prints as an inline tree: two
-roots (`badssl.com`, `scanme.nmap.org`), the services actually observed
-beneath each (`svc:badssl.com:80`, `svc:badssl.com:443`, …), and the finding
-IDs attached to each node — not inferred topology, only what a check
-actually reached, exactly as the main README's "Seeing the surface" section
-describes.
+`sample-surface.json` is the graph that the Surface Explorer draws and the
+Assessment Report prints as a tree: the two targets, the services reached on
+each (`svc:172.31.250.10:80`, `svc:172.31.250.20:443`, …) and the finding IDs
+attached to them. It holds only what a check reached.
 
 ## What this sample does not show
 
-Free tier cannot run `hardening` or `full` (both `needs_paid`), so this
-sample has no `secrets` findings and no `lynis` output — and
-`GET /api/jobs/{id}/export.json` correctly refuses with the upgrade message
-in `sample-job.json`'s sibling call, reproduced here: *"Machine-readable
-export is available on the Pro and Team tiers."* Re-assessment and the
-Change Report (new/regressed/persisting/improved/resolved) need a second run
-against a saved definition, which this one-off sample job does not have —
-see the main README's "Tracking change over time" section for how that
-works on a paid licence.
+- **Subdomain discovery.** The targets are IP addresses, and `sample-job.json`
+  says so next to the `subdomain` check.
+- **Checks outside the `perimeter` profile.** `secrets`, `nuclei`, `testssl.sh`,
+  `lynis` and `nmap` did not run.
+- **JSON export of the whole job.** In the free edition
+  `GET /api/jobs/{id}/export.json` answers HTTP 402: *"Machine-readable export is
+  available on the Pro and Team tiers."*
+- **Change over time.** The Change Report needs a second run of a saved
+  assessment. See "Tracking change over time" in the main README.
+
+Releases up to 0.3.6 named wrong CVEs for some Apache, PHP and OpenSSH
+versions; the changelog for 0.3.6 and 0.3.7 lists them. The sample published
+here before 2 January 2027 contained two of those lines.

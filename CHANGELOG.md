@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Docs: `docs/samples/` is a new run of the published 0.3.7 free edition. It replaces the 0.3.2 run, which contained two false CVE lines. The targets are now two local containers, and `docs/samples/lab/lab.sh` starts them so you can repeat the run.
+
 ## 0.3.7 — 2027-01-01
 
 - **Fixed: findings named CVEs that do not affect the observed version.** The ranges now follow NVD, and a test checks them. If a report from 0.3.6 or earlier contains one of these lines, run the assessment again:
